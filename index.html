@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>COVID-19 Indonesia: dua gelombang besar, Jawa menanggung dua pertiga kasus</title>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7f9;--sf:#fff;--tx:#14213d;--mu:#5b6578;--gr:#c3c9d4;--ac:#c1121f;--bd:#e1e5ec;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1624;--sf:#172034;--tx:#eef1f7;--mu:#9aa5b8;--gr:#4a5670;--ac:#ff5a64;--bd:#26324b}}
+:root[data-theme="dark"]{--bg:#0f1624;--sf:#172034;--tx:#eef1f7;--mu:#9aa5b8;--gr:#4a5670;--ac:#ff5a64;--bd:#26324b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:'Public Sans',system-ui,sans-serif;line-height:1.5}
+main{max-width:1080px;margin:0 auto;padding:28px 18px 40px}
+h1{font-size:clamp(24px,4vw,38px);line-height:1.15;font-weight:800;margin:0 0 8px;max-width:22em}
+.sub{color:var(--mu);margin:0 0 24px;max-width:46em}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.k{background:var(--sf);border:1px solid var(--bd);padding:14px 16px;border-radius:8px}
+.k b{display:block;font-size:30px;font-weight:800;line-height:1.1}.k span{color:var(--mu);font-size:13px}
+.k.a b{color:var(--ac)}
+.g{display:grid;grid-template-columns:1fr;gap:16px}@media(min-width:860px){.g{grid-template-columns:1.25fr 1fr}.w{grid-column:1/-1}}
+.c{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:16px}
+.c h2{font-size:16px;margin:0 0 2px}.c p{margin:0 0 10px;color:var(--mu);font-size:13px}
+.box{position:relative;height:300px}.w .box{height:320px}
+.ft{color:var(--mu);font-size:12px;margin-top:18px}
+</style></head><body><main>
+<h1>Dua gelombang besar mendorong 6,4 juta kasus; Pulau Jawa menanggung dua pertiganya</h1>
+<p class="sub">Puncak Juli 2021 (Delta) dan Februari 2022 (Omicron) jauh melampaui periode lain. DKI Jakarta sendirian memuat seperlima kasus nasional, sementara 97% kasus berakhir pulih. Data 2 Mar 2020 – <span id="lt"></span>.</p>
+<div class="kpi" id="kpi"></div>
+<div class="g">
+<div class="c w"><h2>Kasus baru harian (rata-rata bergerak 7 hari)</h2><p>Dua puncak ditandai merah; periode lain dibuat abu-abu.</p><div class="box"><canvas id="l"></canvas></div></div>
+<div class="c"><h2>10 provinsi dengan total kasus tertinggi</h2><p>Jakarta disorot; tiga dari empat teratas ada di Jawa.</p><div class="box"><canvas id="b"></canvas></div></div>
+<div class="c"><h2>Status kasus nasional</h2><p>Hampir seluruh kasus sudah pulih; kematian 2,46%.</p><div class="box"><canvas id="s"></canvas></div></div>
+</div>
+<p class="ft">Sumber: covid_19_indonesia_time_series_all (Kaggle). Total per provinsi memakai data terakhir tiap provinsi. Dibuat dari data yang sama dengan versi Power BI.</p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const D={"dates": ["2020-03-08", "2020-03-15", "2020-03-22", "2020-03-29", "2020-04-05", "2020-04-12", "2020-04-19", "2020-04-26", "2020-05-03", "2020-05-10", "2020-05-17", "2020-05-24", "2020-05-31", "2020-06-07", "2020-06-14", "2020-06-21", "2020-06-28", "2020-07-05", "2020-07-12", "2020-07-19", "2020-07-26", "2020-08-02", "2020-08-09", "2020-08-16", "2020-08-23", "2020-08-30", "2020-09-06", "2020-09-13", "2020-09-20", "2020-09-27", "2020-10-04", "2020-10-11", "2020-10-18", "2020-10-25", "2020-11-01", "2020-11-08", "2020-11-15", "2020-11-22", "2020-11-29", "2020-12-06", "2020-12-13", "2020-12-20", "2020-12-27", "2021-01-03", "2021-01-10", "2021-01-17", "2021-01-24", "2021-01-31", "2021-02-07", "2021-02-14", "2021-02-21", "2021-02-28", "2021-03-07", "2021-03-14", "2021-03-21", "2021-03-28", "2021-04-04", "2021-04-11", "2021-04-18", "2021-04-25", "2021-05-02", "2021-05-09", "2021-05-16", "2021-05-23", "2021-05-30", "2021-06-06", "2021-06-13", "2021-06-20", "2021-06-27", "2021-07-04", "2021-07-11", "2021-07-18", "2021-07-25", "2021-08-01", "2021-08-08", "2021-08-15", "2021-08-22", "2021-08-29", "2021-09-05", "2021-09-12", "2021-09-19", "2021-09-26", "2021-10-03", "2021-10-10", "2021-10-17", "2021-10-24", "2021-10-31", "2021-11-07", "2021-11-14", "2021-11-21", "2021-11-28", "2021-12-05", "2021-12-12", "2021-12-19", "2021-12-26", "2022-01-02", "2022-01-09", "2022-01-16", "2022-01-23", "2022-01-30", "2022-02-06", "2022-02-13", "2022-02-20", "2022-02-27", "2022-03-06", "2022-03-13", "2022-03-20", "2022-03-27", "2022-04-03", "2022-04-10", "2022-04-17", "2022-04-24", "2022-05-01", "2022-05-08", "2022-05-15", "2022-05-22", "2022-05-29", "2022-06-05", "2022-06-12", "2022-06-19", "2022-06-26", "2022-07-03", "2022-07-10", "2022-07-17", "2022-07-24", "2022-07-31", "2022-08-07", "2022-08-14", "2022-08-21", "2022-08-28", "2022-09-04", "2022-09-11"], "ma": [1, 16, 57, 110, 141, 281, 333, 330, 330, 406, 497, 680, 600, 673, 1013, 1088, 1160, 1391, 1707, 1546, 1751, 1811, 1992, 2022, 1998, 2645, 3151, 3468, 3756, 4362, 4041, 4279, 4060, 3978, 3296, 3562, 4200, 4365, 5228, 5933, 6003, 6730, 6919, 7426, 8954, 11415, 11619, 12722, 11360, 8519, 8741, 7997, 6433, 5685, 5818, 5129, 5453, 4677, 5336, 5264, 5154, 5201, 3724, 5067, 5832, 5714, 7903, 11222, 17914, 24111, 34731, 50039, 41290, 39127, 32234, 26903, 17872, 13482, 7884, 5499, 3322, 2464, 1610, 1235, 975, 752, 620, 544, 384, 365, 361, 250, 208, 200, 174, 201, 432, 779, 2104, 8115, 24756, 41614, 55675, 48841, 29904, 20253, 10284, 5210, 3004, 1818, 1024, 611, 413, 199, 335, 259, 261, 341, 527, 1084, 1768, 1924, 2484, 3378, 4770, 5537, 5411, 5399, 4683, 4392, 3748, 2850], "tc": 6405044, "td": 157876, "tr": 6218708, "ta": 28460, "top": [["DKI Jakarta", 1412511, 130232], ["Jawa Barat", 1173731, 25990], ["Jawa Tengah", 636409, 17501], ["Jawa Timur", 601545, 14861], ["Banten", 333875, 31138], ["Daerah Istimewa Yogyakarta", 224307, 61775], ["Kalimantan Timur", 209017, 58842], ["Bali", 166831, 39569], ["Sumatera Utara", 158866, 10680], ["Riau", 152648, 25131]], "jk": 22.1, "jawa": 68.5, "cfr": 2.46, "rec": 97.1, "last": "16 Sep 2022"};
+const fmt=n=>n.toLocaleString('id-ID');
+document.getElementById('lt').textContent=D.last;
+document.getElementById('kpi').innerHTML=[
+['a',fmt(D.tc),'Total kasus terkonfirmasi'],['',D.rec+'%','Kasus pulih'],['',D.cfr+'%','Tingkat kematian (CFR)'],['',D.jk+'%','Porsi kasus DKI Jakarta']
+].map(k=>`<div class="k ${k[0]}"><b>${k[1]}</b><span>${k[2]}</span></div>`).join('');
+const css=getComputedStyle(document.documentElement);const v=n=>css.getPropertyValue(n).trim();
+Chart.defaults.font.family="'Public Sans',system-ui,sans-serif";Chart.defaults.color=v('--mu');
+const mx=[...D.ma],pk=[mx.indexOf(Math.max(...mx.slice(0,90))),mx.indexOf(Math.max(...mx.slice(90)))];
+const pkv=D.ma.map((x,i)=>pk.includes(i)?x:null);
+const lab=D.dates.map(d=>{const t=new Date(d);return t.toLocaleDateString('id-ID',{month:'short',year:'2-digit'})});
+new Chart('l',{type:'line',data:{labels:lab,datasets:[{data:D.ma,borderColor:v('--gr'),borderWidth:2.5,pointRadius:0,tension:.25},{data:pkv,borderColor:v('--ac'),backgroundColor:v('--ac'),pointRadius:6,showLine:false}]},
+options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.parsed.y)+' kasus/hari'}}},scales:{x:{grid:{display:false},ticks:{maxTicksLimit:10}},y:{beginAtZero:true,ticks:{callback:fmt},grid:{color:v('--bd')}}}},
+plugins:[{afterDatasetsDraw(ch){const x=ch.ctx;x.fillStyle=v('--ac');x.font='600 12px Public Sans';pk.forEach(i=>{const p=ch.getDatasetMeta(1).data[i];x.textAlign=i<90?'right':'left';x.fillText(fmt(D.ma[i])+(i<90?' (Jul 2021)':' (Feb 2022)'),p.x+(i<90?-10:10),p.y-6)})}}]});
+const T=D.top;
+new Chart('b',{type:'bar',data:{labels:T.map(t=>t[0].replace('Daerah Istimewa ','DI ')),datasets:[{data:T.map(t=>t[1]),backgroundColor:T.map((t,i)=>i?v('--gr'):v('--ac'))}]},
+options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.parsed.x)+' kasus'}}},scales:{x:{beginAtZero:true,ticks:{callback:n=>n/1e6+' jt'},grid:{color:v('--bd')}},y:{grid:{display:false}}}}});
+const S=[['Pulih',D.tr],['Meninggal',D.td],['Aktif',D.ta]];
+new Chart('s',{type:'bar',data:{labels:S.map(s=>s[0]),datasets:[{data:S.map(s=>s[1]),backgroundColor:[v('--gr'),v('--ac'),v('--gr')]}]},
+options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.parsed.y)+' orang'}}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{callback:n=>n/1e6+' jt'},grid:{color:v('--bd')}}}}});
+</script></body></html>
